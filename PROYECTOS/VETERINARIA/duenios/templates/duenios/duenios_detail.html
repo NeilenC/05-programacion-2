@@ -4,6 +4,19 @@
 
 <p>Nombre: {{ duenio.nombre }}</p>
 
+{% if duenio.activo %}
+    <p>Estado: Activo</p>
+    <a href="{% url 'duenios:suspender' duenio.pk %}" class="btn btn-danger">Suspender</a>
+{% else %}
+    <p>Estado: <strong>Suspendido</strong></p>
+    <p>Motivo: {{ duenio.get_motivo_suspension_display }}</p>
+    <p>Fecha: {{ duenio.fecha_suspension|date:"d/m/Y" }}</p>
+    <form method="post" action="{% url 'duenios:reactivar' duenio.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success">Reactivar</button>
+    </form>
+{% endif %}
+
 {% if duenio.personafisica %}
     <p>Apellido: {{ duenio.personafisica.apellido }}</p>
     <p>DNI: {{ duenio.personafisica.dni }}</p>

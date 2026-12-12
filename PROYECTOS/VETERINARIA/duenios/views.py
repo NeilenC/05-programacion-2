@@ -1,9 +1,13 @@
 from django.urls import reverse_lazy
-from django.views.generic import ListView, DetailView, CreateView, UpdateView
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, FormView
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Q
 from .models import Duenio, PersonaFisica, PersonaJuridica
-from .forms import PersonaFisicaForm, PersonaJuridicaForm
+from .forms import PersonaFisicaForm, PersonaJuridicaForm, SuspensionForm
+from django.contrib import messages
+from django.shortcuts import get_object_or_404, redirect
+from django.utils import timezone
+from django.views import View
 
 
 #listado con buscador
@@ -67,4 +71,38 @@ class PersonaJuridicaUpdateView(SuccessMessageMixin, UpdateView):
     form_class = PersonaJuridicaForm
     template_name = 'duenios/duenio_form.html'
     success_url = reverse_lazy('duenios:lista')
-    success_message = "Los datos de la Persona Jurídica fueron actualizados."     
+    success_message = "Los datos de la Persona Jurídica fueron actualizados."  
+
+
+class DuenioSuspenderView(FormView):
+    form_class = SuspensionForm
+    template_name = 'duenios/duenio_suspender.html'
+
+    def dispatch(self, request, *args, **kwargs):
+        self.duenio = get_object_or_404(Duenio, pk=kwargs['pk'])
+        return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['duenio'] = self.duenio
+        return context      
+
+    def form_valid(self, form):
+        self.duenio.activo = False
+        self.duenio.fecha_suspension = timezone.now()
+        self.duenio.motivo_suspension = form.cleaned_data['motivo']
+        self.duenio.save()
+        messages.success(self.request, 'El dueño fue suspendido.')
+        return redirect('duenios:detalle', pk=self.duenio.pk) 
+
+
+class DuenioReactivarView(View):
+    def post(self, request, pk):
+        duenio = get_object_or_404(Duenio, pk=pk)
+        duenio.activo = True
+        duenio.fecha_suspension = None
+        duenio.motivo_suspension = ''
+        duenio.save()
+        messages.success(request, 'El dueño fue reactivado.')
+        return redirect('duenios:detalle', pk=duenio.pk)
+        
