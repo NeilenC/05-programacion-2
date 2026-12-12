@@ -24,6 +24,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('portal/', include('portal.urls')),
     path('duenios/', include('duenios.urls')), 
+    path('mascotas/', include('mascotas.urls')),
     path('accesos/', include('accesos.urls')),
     path('turnos/', include('turnos.urls')),
 
