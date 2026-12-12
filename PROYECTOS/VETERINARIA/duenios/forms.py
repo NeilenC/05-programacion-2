@@ -1,6 +1,6 @@
 import re
 from django import forms
-from .models import PersonaFisica, PersonaJuridica
+from .models import Duenio, PersonaFisica, PersonaJuridica
 
 
 class PersonaFisicaForm(forms.ModelForm):
@@ -55,3 +55,15 @@ class PersonaJuridicaForm(forms.ModelForm):
         if not re.fullmatch(r'\d{11}', cuit_cuil):
             raise forms.ValidationError("El CUIT debe contener exactamente 11 dígitos numéricos, sin guiones ni espacios.")
         return cuit_cuil    
+
+
+class SuspensionForm(forms.Form):
+    motivo = forms.ChoiceField(
+        label='Motivo de la suspensión',
+        choices=Duenio.MotivoSuspension.choices,
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )    
+
+
+    
+    
